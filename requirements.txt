@@ -1,0 +1,16 @@
+# --- Core runtime (required) ---
+fastapi>=0.115
+uvicorn[standard]>=0.32
+websockets>=13.0
+pydantic>=2.9
+PyYAML>=6.0
+python-dotenv>=1.0
+httpx>=0.27
+
+# --- Kimi provider (required) ---
+openai>=1.55
+
+# --- RAG (optional but recommended) ---
+# Without these, memory falls back to SQLite FTS5 keyword search.
+sentence-transformers>=3.0
+numpy>=1.26

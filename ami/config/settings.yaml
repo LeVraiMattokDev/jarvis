@@ -1,0 +1,102 @@
+# A.M.I. — Assistant Multitâche Intelligent
+# ${VAR} and ${VAR:-default} are expanded from the environment (and from .env).
+# Never put real secrets in this file — it is committed to git.
+
+app:
+  name: "A.M.I."
+  host: "${AMI_HOST:-127.0.0.1}"
+  port: ${AMI_PORT:-8000}
+  # Shown to both providers as the base persona.
+  system_prompt: |
+    Tu es A.M.I. (Assistant Multitâche Intelligent), un assistant local qui tourne
+    sur la machine de l'utilisateur. Tu réponds en français sauf si l'utilisateur
+    écrit dans une autre langue. Sois direct, concret et technique quand il le faut.
+    Quand du contexte mémoire ou des emails te sont fournis, appuie-toi dessus et
+    cite ce qui est pertinent ; ne l'invente jamais.
+
+database:
+  path: "${AMI_DB_PATH:-data/ami.db}"
+
+providers:
+  claude:
+    enabled: true
+    # OAuth via `claude login` — aucune clé API n'est lue ni stockée ici.
+    binary: "${CLAUDE_BIN:-claude}"
+    model: "sonnet"
+    timeout_seconds: 240
+    # "" = ignorer les réglages Claude Code de la machine (CLAUDE.md, skills,
+    # hooks, MCP) pour que les réponses d'A.M.I. soient reproductibles.
+    # Mettre `null` pour hériter du comportement natif du CLI.
+    setting_sources: ""
+    # Le CLI est utilisé en mode texte pur : pas d'accès fichiers/shell.
+    disallowed_tools:
+      - "Bash"
+      - "Edit"
+      - "Write"
+      - "NotebookEdit"
+      - "WebFetch"
+      - "WebSearch"
+      - "Task"
+    extra_args: []
+
+  kimi:
+    enabled: true
+    api_key: "${KIMI_API_KEY:-}"
+    base_url: "${KIMI_BASE_URL:-https://api.moonshot.cn/v1}"
+    model: "${KIMI_MODEL:-moonshot-v1-32k}"
+    temperature: 0.6
+    max_tokens: 4096
+    timeout_seconds: 180
+    stream: true
+
+quotas:
+  # Compteur de requêtes par mois calendaire, par provider.
+  monthly_limit: 150
+  reset: "monthly"          # monthly | never
+  alerts:
+    warning: 0.80
+    critical: 0.95
+  # Une requête n'est comptée que si le provider a réellement répondu.
+  count_failed_requests: false
+
+orchestrator:
+  default_provider: "kimi"
+  # Provider privilégié pour chaque intention détectée.
+  routes:
+    code: "claude"
+    chat: "kimi"
+  # Bascule automatique vers l'autre provider si le quota est épuisé
+  # ou si le provider primaire est indisponible.
+  fallback: true
+  # Score minimum (0..1) pour classer une requête comme "code/tech".
+  code_threshold: 0.30
+  # Nombre de messages de l'historique renvoyés au provider.
+  history_window: 12
+
+memory:
+  enabled: true
+  rag:
+    enabled: true
+    model: "paraphrase-multilingual-MiniLM-L12-v2"
+    top_k: 4
+    min_score: 0.35
+    # Seuls les messages plus longs que ça sont indexés.
+    min_chars: 40
+    # Découpage des messages longs.
+    chunk_chars: 900
+    chunk_overlap: 120
+
+skills:
+  gmail:
+    enabled: true
+    address: "${GMAIL_ADDRESS:-}"
+    app_password: "${GMAIL_APP_PASSWORD:-}"
+    imap_host: "imap.gmail.com"
+    imap_port: 993
+    smtp_host: "smtp.gmail.com"
+    smtp_port: 465
+    mailbox: "INBOX"
+    max_fetch: 15
+    # L'envoi d'un email est TOUJOURS une action explicite de l'utilisateur.
+    # Le modèle peut rédiger un brouillon, jamais l'envoyer seul.
+    allow_model_initiated_send: false

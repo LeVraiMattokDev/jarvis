@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A.M.I. — Assistant Multitâche Intelligent</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+  <div id="alerts" class="alerts" aria-live="polite"></div>
+
+  <aside class="sidebar">
+    <header class="brand">
+      <span class="logo">A.M.I.</span>
+      <span class="tagline">Assistant Multitâche Intelligent</span>
+    </header>
+
+    <section class="panel quotas">
+      <h2>Quotas <small id="quota-period"></small></h2>
+      <div id="quota-list"></div>
+    </section>
+
+    <section class="panel conversations">
+      <h2>
+        Conversations
+        <button id="new-chat" class="ghost" title="Nouvelle conversation">+</button>
+      </h2>
+      <ul id="conversation-list"></ul>
+    </section>
+
+    <section class="panel status">
+      <h2>État</h2>
+      <ul id="status-list"><li class="muted">chargement…</li></ul>
+    </section>
+  </aside>
+
+  <main class="main">
+    <nav class="tabs">
+      <button class="tab active" data-view="chat">Chat</button>
+      <button class="tab" data-view="mail">Gmail</button>
+      <button class="tab" data-view="memory">Mémoire</button>
+      <span class="spacer"></span>
+      <span id="connection" class="conn offline">hors ligne</span>
+    </nav>
+
+    <!-- ------------------------------- CHAT ------------------------------- -->
+    <section class="view active" id="view-chat">
+      <div id="messages" class="messages">
+        <div class="empty">
+          <h1>Bonjour 👋</h1>
+          <p>
+            Pose une question. Le routage est automatique :
+            <b>code &amp; technique → Claude</b>, <b>discussion &amp; analyse → Kimi</b>.
+          </p>
+          <p class="muted">
+            Forçage manuel : commence ton message par <code>@claude</code> ou <code>@kimi</code>.
+          </p>
+        </div>
+      </div>
+
+      <form id="composer" class="composer">
+        <div class="composer-row">
+          <select id="provider" title="Provider">
+            <option value="">Auto</option>
+            <option value="claude">Claude</option>
+            <option value="kimi">Kimi</option>
+          </select>
+          <textarea id="input" rows="1" placeholder="Écris ton message…  (Entrée pour envoyer, Maj+Entrée pour un saut de ligne)"></textarea>
+          <button id="send" type="submit">Envoyer</button>
+          <button id="stop" type="button" class="danger" hidden>Stop</button>
+        </div>
+        <div id="route-hint" class="route-hint"></div>
+      </form>
+    </section>
+
+    <!-- ------------------------------- MAIL ------------------------------- -->
+    <section class="view" id="view-mail">
+      <div class="toolbar">
+        <button id="mail-refresh">Rafraîchir</button>
+        <label><input type="checkbox" id="mail-unread" /> non lus seulement</label>
+        <input type="search" id="mail-search" placeholder="Rechercher…" />
+        <span class="spacer"></span>
+        <button id="mail-compose">Nouveau message</button>
+      </div>
+      <div class="mail-layout">
+        <ul id="mail-list" class="mail-list"><li class="muted">Clique sur « Rafraîchir ».</li></ul>
+        <article id="mail-detail" class="mail-detail muted">Sélectionne un email.</article>
+      </div>
+    </section>
+
+    <!-- ------------------------------ MEMORY ------------------------------ -->
+    <section class="view" id="view-memory">
+      <div class="toolbar">
+        <input type="search" id="memory-query" placeholder="Chercher dans la mémoire…" />
+        <button id="memory-search">Chercher</button>
+        <span class="spacer"></span>
+        <span id="memory-backend" class="muted"></span>
+      </div>
+      <div id="memory-results" class="memory-results"></div>
+    </section>
+  </main>
+
+  <!-- --------------------------- COMPOSE MODAL --------------------------- -->
+  <dialog id="compose-dialog">
+    <form method="dialog" id="compose-form">
+      <h2>Nouvel email</h2>
+      <label>À <input name="to" type="text" required placeholder="destinataire@exemple.com" /></label>
+      <label>Objet <input name="subject" type="text" required /></label>
+      <label>Message <textarea name="body" rows="10"></textarea></label>
+      <p class="muted small">
+        L'envoi est une action explicite : le modèle ne peut jamais envoyer un email seul.
+      </p>
+      <menu>
+        <button value="cancel" class="ghost">Annuler</button>
+        <button value="send" id="compose-send">Envoyer</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
